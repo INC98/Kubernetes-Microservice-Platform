@@ -21,8 +21,7 @@ spec:
       containers:
 
       - name: frontend
-        image: demo-frontend:v1
-        imagePullPolicy: Never
+        image: inc98/demo-frontend:latest
 
         ports:
         - containerPort: 80
