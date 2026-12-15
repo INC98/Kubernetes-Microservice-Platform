@@ -55,3 +55,17 @@ jobs:
       - name: Push Frontend Image
         run: |
           docker push inc98/demo-frontend:latest
+
+  verify-kubernetes:
+
+    runs-on: self-hosted
+
+    needs:
+      - build-backend
+      - build-frontend
+
+    steps:
+
+      - name: Verify Kubernetes Access
+        run: |
+          kubectl get pods -n development  
