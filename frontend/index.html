@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kubernetes Demo Platform</title>
+</head>
+<body>
+
+    <h1>Kubernetes Demo Platform</h1>
+
+    <button onclick="loadStatus()">
+        Consultar Backend
+    </button>
+
+    <pre id="result"></pre>
+
+    <script>
+        async function loadStatus() {
+
+            const response = await fetch("/api/status");
+
+            const data = await response.json();
+
+            document.getElementById("result").textContent =
+                JSON.stringify(data, null, 2);
+        }
+    </script>
+
+</body>
+</html>

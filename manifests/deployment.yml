@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: demo-api
+  namespace: development
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: demo-api
+
+  template:
+
+    metadata:
+      labels:
+        app: demo-api
+
+    spec:
+
+      containers:
+
+      - name: demo-api
+
+        image: demo-api:v2
+
+        imagePullPolicy: Never
+
+        ports:
+        - containerPort: 5000
