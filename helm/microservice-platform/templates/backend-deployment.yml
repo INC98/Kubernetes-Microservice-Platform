@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: demo-api
+
+spec:
+  replicas: {{ .Values.backend.replicas }}
+
+  selector:
+    matchLabels:
+      app: demo-api
+
+  template:
+    metadata:
+      labels:
+        app: demo-api
+
+    spec:
+      containers:
+        - name: demo-api
+
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+
+          imagePullPolicy: Always
+
+          envFrom:
+            - configMapRef:
+                name: demo-api-config
+
+            - secretRef:
+                name: {{ .Values.secret.name | quote }}
+
+          ports:
+            - containerPort: {{ .Values.backend.service.targetPort }}

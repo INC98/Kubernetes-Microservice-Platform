@@ -1,0 +1,12 @@
+backend:
+  replicas: 4
+
+frontend:
+  replicas: 3
+
+ingress:
+  host: app.example.com
+
+config:
+  environment: production
+  logLevel: warning

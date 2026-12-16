@@ -1,0 +1,9 @@
+backend:
+  replicas: 2
+
+frontend:
+  replicas: 1
+
+config:
+  environment: development
+  logLevel: debug

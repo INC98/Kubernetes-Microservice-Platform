@@ -1,5 +1,6 @@
 from flask import Flask
 import socket
+import os
 
 app = Flask(__name__)
 
@@ -8,7 +9,7 @@ app = Flask(__name__)
 def status():
     return {
         "application": "demo-api",
-        "environment": "dev",
+        "environment": os.getenv("ENVIRONMENT", "error"),
         "status": "running",
         "hostname": socket.gethostname()
     }

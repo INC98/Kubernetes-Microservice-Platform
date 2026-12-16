@@ -1,0 +1,32 @@
+backend:
+  image:
+    repository: inc98/demo-api
+    tag: latest
+
+  replicas: 2
+
+  service:
+    port: 80
+    targetPort: 5000
+
+frontend:
+  image:
+    repository: inc98/demo-frontend
+    tag: latest
+
+  replicas: 2
+
+  service:
+    port: 80
+    targetPort: 80
+
+ingress:
+  enabled: true
+  host: app.local
+
+config:
+  environment: development
+  logLevel: info
+
+secret:
+  name: demo-api-secret
