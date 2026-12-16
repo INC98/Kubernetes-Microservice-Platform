@@ -33,3 +33,21 @@ spec:
 
           ports:
             - containerPort: {{ .Values.backend.service.targetPort }}
+          
+          readinessProbe:
+            httpGet:
+              path: /api/status
+              port: {{ .Values.backend.service.targetPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /api/status
+              port: {{ .Values.backend.service.targetPort }}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
