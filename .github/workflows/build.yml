@@ -84,6 +84,7 @@ jobs:
             --set-string frontend.image.tag=${{ github.sha }} `
             -n helm-dev `
             --wait `
+            --rollback-on-failure `
             --timeout 5m
 
       - name: Verify Development
@@ -123,6 +124,7 @@ jobs:
             --set-string frontend.image.tag=${{ github.sha }} `
             -n production `
             --wait `
+            --rollback-on-failure `
             --timeout 5m
 
       - name: Verify Production
