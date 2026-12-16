@@ -1,4 +1,4 @@
-name: Build and Push Containers
+name: Build and Deploy with Helm
 
 on:
   push:
@@ -6,36 +6,24 @@ on:
       - main
 
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select deployment environment"
+        required: true
+        type: choice
+        default: development
+        options:
+          - development
+          - production
+
+permissions:
+  contents: read
 
 jobs:
 
-  build-backend:
+  build:
 
-    runs-on: self-hosted
-
-    steps:
-
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_TOKEN }}
-
-      - name: Build Backend Image
-        run: |
-          docker build -t inc98/demo-api:latest ./backend
-
-      - name: Push Backend Image
-        run: |
-          docker push inc98/demo-api:latest
-
-
-  build-frontend:
-
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
 
@@ -48,27 +36,97 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
 
-      - name: Build Frontend Image
-        run: |
-          docker build -t inc98/demo-frontend:latest ./frontend
+      - name: Build and Push Backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            inc98/demo-api:latest
+            inc98/demo-api:${{ github.sha }}
 
-      - name: Push Frontend Image
-        run: |
-          docker push inc98/demo-frontend:latest
+      - name: Build and Push Frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            inc98/demo-frontend:latest
+            inc98/demo-frontend:${{ github.sha }}
 
-  deploy:
+
+  deploy-dev:
 
     runs-on: self-hosted
 
-    needs:
-      - build-backend
-      - build-frontend
+    needs: build
+
+    if: |
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.environment == 'development')
+
+    concurrency:
+      group: deploy-helm-dev
+      cancel-in-progress: false
 
     steps:
 
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Deploy to Kubernetes
+      - name: Deploy Development with Helm
+        shell: pwsh
         run: |
-          kubectl apply -f manifests/  
+          helm upgrade --install plataforma-dev ./helm/microservice-platform `
+            -f ./helm/microservice-platform/values-dev.yml `
+            -f ./helm/microservice-platform/values-helm-dev.yml `
+            --set-string backend.image.tag=${{ github.sha }} `
+            --set-string frontend.image.tag=${{ github.sha }} `
+            -n helm-dev `
+            --wait `
+            --timeout 5m
+
+      - name: Verify Development
+        shell: pwsh
+        run: |
+          helm status plataforma-dev -n helm-dev
+          kubectl get pods -n helm-dev
+
+
+  deploy-prod:
+
+    runs-on: self-hosted
+
+    needs: build
+
+    if: |
+      github.event_name == 'workflow_dispatch' &&
+      inputs.environment == 'production'
+
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    environment: production
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Production with Helm
+        shell: pwsh
+        run: |
+          helm upgrade --install plataforma-prod ./helm/microservice-platform `
+            -f ./helm/microservice-platform/values-prod.yml `
+            --set-string backend.image.tag=${{ github.sha }} `
+            --set-string frontend.image.tag=${{ github.sha }} `
+            -n production `
+            --wait `
+            --timeout 5m
+
+      - name: Verify Production
+        shell: pwsh
+        run: |
+          helm status plataforma-prod -n production
+          kubectl get pods -n production
