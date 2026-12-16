@@ -57,7 +57,7 @@ jobs:
 
   deploy-dev:
 
-    runs-on: self-hosted
+    runs-on: [self-hosted, Windows]
 
     needs: build
 
@@ -75,7 +75,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Deploy Development with Helm
-        shell: pwsh
+        shell: powershell
         run: |
           helm upgrade --install plataforma-dev ./helm/microservice-platform `
             -f ./helm/microservice-platform/values-dev.yml `
@@ -87,7 +87,7 @@ jobs:
             --timeout 5m
 
       - name: Verify Development
-        shell: pwsh
+        shell: powershell
         run: |
           helm status plataforma-dev -n helm-dev
           kubectl get pods -n helm-dev
@@ -95,7 +95,7 @@ jobs:
 
   deploy-prod:
 
-    runs-on: self-hosted
+    runs-on: [self-hosted, Windows]
 
     needs: build
 
@@ -115,7 +115,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Deploy Production with Helm
-        shell: pwsh
+        shell: powershell
         run: |
           helm upgrade --install plataforma-prod ./helm/microservice-platform `
             -f ./helm/microservice-platform/values-prod.yml `
@@ -126,7 +126,7 @@ jobs:
             --timeout 5m
 
       - name: Verify Production
-        shell: pwsh
+        shell: powershell
         run: |
           helm status plataforma-prod -n production
           kubectl get pods -n production
