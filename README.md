@@ -61,7 +61,6 @@ helm/microservice-platform/
   values-prod.yml                     # Production-like configuration
   templates/                          # Templated Kubernetes resources
 .github/workflows/build.yml          # CI/CD workflow
-manifests/                            # Legacy learning manifests; not used by CI/CD
 ```
 
 ## Prerequisites
